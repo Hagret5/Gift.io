@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gift</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a1929 0%, #1e3a5f 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            color: white;
+            position: relative;
+        }
+
+        /* Snow Background */
+        .snow-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .snowflake {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.8;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh);
+            }
+        }
+
+        .container {
+            text-align: center;
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            padding: 20px;
+            z-index: 1;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #e94560, #ff6b6b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 10px rgba(233, 69, 96, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            color: #b8c1ec;
+        }
+
+        /* Gift Box */
+        .gift-box {
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(145deg, #e94560, #c23669);
+            border-radius: 10px;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            box-shadow: 0 20px 60px rgba(233, 69, 96, 0.3);
+            margin: 0 auto;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .gift-box:hover {
+            transform: scale(1.05);
+        }
+
+        .gift-box.clicked {
+            animation: shake 0.5s ease;
+        }
+
+        /* Ribbon horizontal */
+        .ribbon-h {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 30px;
+            background: linear-gradient(180deg, #ff9a9e, #fad0c4);
+            transform: translateY(-50%);
+            box-shadow: 0 0 10px rgba(255, 154, 158, 0.5);
+        }
+
+        /* Ribbon vertical */
+        .ribbon-v {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            width: 30px;
+            height: 100%;
+            background: linear-gradient(90deg, #ff9a9e, #fad0c4);
+            transform: translateX(-50%);
+            box-shadow: 0 0 10px rgba(255, 154, 158, 0.5);
+        }
+
+        /* Bow */
+        .bow {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 60px;
+        }
+
+        .bow-left, .bow-right {
+            position: absolute;
+            width: 35px;
+            height: 50px;
+            background: linear-gradient(145deg, #ff6b6b, #ff9a9e);
+            border-radius: 50% 50% 0 50%;
+        }
+
+        .bow-left {
+            left: 0;
+            transform: rotate(-45deg);
+        }
+
+        .bow-right {
+            right: 0;
+            transform: rotate(45deg) scaleX(-1);
+        }
+
+        .bow-center {
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            background: linear-gradient(145deg, #ff9a9e, #fad0c4);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 15px rgba(255, 154, 158, 0.7);
+        }
+
+        /* Click instruction */
+        .instruction {
+            color: #b8c1ec;
+            font-size: 18px;
+            margin-top: 30px;
+            opacity: 0.8;
+            animation: pulse 2s infinite;
+        }
+
+        /* Scarf Container */
+        .scarf-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            opacity: 0;
+            transition: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            pointer-events: none;
+            width: 400px;
+            height: 500px;
+        }
+
+        .scarf-container.show {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        /* Custom Scarf Design */
+        .scarf {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 300px;
+            height: 400px;
+        }
+
+        /* Main scarf loop/knot at top */
+        .scarf-loop {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            transform: translateX(-50%);
+            width: 180px;
+            height: 100px;
+            background: linear-gradient(135deg, #c73f44 0%, #8c0d0f 100%);
+            border-radius: 90px 90px 0 0;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4),
+                        inset 0 -3px 10px rgba(0, 0, 0, 0.3);
+            z-index: 2;
+        }
+
+        /* Inner hole of the loop */
+        .scarf-loop::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 120px;
+            height: 60px;
+            background: #1e3a5f;
+            border-radius: 60px 60px 0 0;
+            box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Center knot detail */
+        .scarf-knot {
+            position: absolute;
+            left: 50%;
+            top: 85px;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 35px;
+            background: linear-gradient(135deg, #d3434a 0%, #a02025 100%);
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+            z-index: 3;
+        }
+
+        /* Left hanging side */
+        .scarf-left {
+            position: absolute;
+            left: 30px;
+            top: 100px;
+            width: 80px;
+            height: 250px;
+            background: linear-gradient(135deg, #c73f44 0%, #9d1e23 50%, #7a1419 100%);
+            border-radius: 10px;
+            box-shadow: 3px 5px 15px rgba(0, 0, 0, 0.4),
+                        inset -2px 0 8px rgba(0, 0, 0, 0.2);
+            z-index: 1;
+        }
+
+        /* Right hanging side */
+        .scarf-right {
+            position: absolute;
+            right: 30px;
+            top: 100px;
+            width: 80px;
+            height: 280px;
+            background: linear-gradient(135deg, #c73f44 0%, #9d1e23 50%, #7a1419 100%);
+            border-radius: 10px;
+            box-shadow: -3px 5px 15px rgba(0, 0, 0, 0.4),
+                        inset 2px 0 8px rgba(0, 0, 0, 0.2);
+            z-index: 1;
+        }
+
+        /* Fabric texture overlay */
+        .fabric-texture {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 8px,
+                    rgba(255, 255, 255, 0.03) 8px,
+                    rgba(255, 255, 255, 0.03) 10px
+                ),
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 8px,
+                    rgba(0, 0, 0, 0.05) 8px,
+                    rgba(0, 0, 0, 0.05) 10px
+                );
+            border-radius: inherit;
+            pointer-events: none;
+        }
+
+        /* Folds and creases */
+        .fold {
+            position: absolute;
+            width: 100%;
+            height: 3px;
+            background: rgba(0, 0, 0, 0.15);
+            border-radius: 2px;
+        }
+
+        .fold-1 { top: 30%; }
+        .fold-2 { top: 50%; }
+        .fold-3 { top: 70%; }
+
+        /* Tassels at bottom of left side */
+        .tassels-left {
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            height: 40px;
+            display: flex;
+            justify-content: space-around;
+            padding: 0 8px;
+        }
+
+        /* Tassels at bottom of right side */
+        .tassels-right {
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            height: 40px;
+            display: flex;
+            justify-content: space-around;
+            padding: 0 8px;
+        }
+
+        .tassel {
+            width: 3px;
+            background: linear-gradient(to bottom, #c73f44, #d6d6d8);
+            border-radius: 2px;
+            box-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .tassel:nth-child(1) { height: 25px; }
+        .tassel:nth-child(2) { height: 30px; }
+        .tassel:nth-child(3) { height: 22px; }
+        .tassel:nth-child(4) { height: 28px; }
+        .tassel:nth-child(5) { height: 26px; }
+        .tassel:nth-child(6) { height: 24px; }
+        .tassel:nth-child(7) { height: 29px; }
+        .tassel:nth-child(8) { height: 27px; }
+
+        /* Subtle glow effect */
+        .scarf-glow {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: inherit;
+            box-shadow: 0 0 30px rgba(199, 63, 68, 0.3);
+            pointer-events: none;
+        }
+
+        /* Quote */
+        .quote {
+            margin-top: 40px;
+            font-style: italic;
+            font-size: 1.2rem;
+            color: #ffd6d6;
+            line-height: 1.6;
+            padding: 20px;
+            border-left: 3px solid #e94560;
+            background: rgba(233, 69, 96, 0.1);
+            border-radius: 0 10px 10px 0;
+        }
+
+        .attribution {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #8a8fb3;
+        }
+
+        /* Animations */
+        @keyframes shake {
+            0%, 100% { transform: scale(1.05) rotate(0deg); }
+            25% { transform: scale(1.05) rotate(-5deg); }
+            75% { transform: scale(1.05) rotate(5deg); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 0.4; }
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        /* Sparkle effects */
+        .sparkle {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 600px) {
+            .container {
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+            }
+            
+            .gift-box {
+                width: 180px;
+                height: 180px;
+            }
+            
+            .scarf-container {
+                width: 320px;
+                height: 420px;
+            }
+
+            .scarf {
+                transform: translate(-50%, -50%) scale(0.85);
+            }
+            
+            .quote {
+                font-size: 1rem;
+                margin-top: 30px;
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Snow Background -->
+    <div class="snow-background" id="snowBackground"></div>
+
+    <div class="container">
+        <h1>Something special for u i hope u like it</h1>
+        <p class="subtitle"></p>
+        
+        <!-- Gift Box -->
+        <div class="gift-box" id="giftBox">
+            <div class="ribbon-h"></div>
+            <div class="ribbon-v"></div>
+            <div class="bow">
+                <div class="bow-left"></div>
+                <div class="bow-right"></div>
+                <div class="bow-center"></div>
+            </div>
+        </div>
+        <div class="instruction" id="instruction">Click the gift! 🎁</div>
+
+        <!-- Scarf Container -->
+        <div class="scarf-container" id="scarfContainer">
+            <div class="scarf">
+                <!-- Main scarf loop -->
+                <div class="scarf-loop">
+                    <div class="scarf-glow"></div>
+                </div>
+                
+                <!-- Center knot -->
+                <div class="scarf-knot">
+                    <div class="fabric-texture"></div>
+                </div>
+                
+                <!-- Left hanging side -->
+                <div class="scarf-left">
+                    <div class="fabric-texture"></div>
+                    <div class="fold fold-1"></div>
+                    <div class="fold fold-2"></div>
+                    <div class="fold fold-3"></div>
+                    <div class="tassels-left">
+                        <div class="tassel"></div>
+                        <div class="tassel"></div>
+                        <div class="tassel"></div>
+                        <div class="tassel"></div>
+                        <div class="tassel"></div>
+                        <div class="tassel"></div>
+                        <div class="tassel"></div>
+                        <div class="tassel"></div>
+                    </div>
+                </div>
+                
+                <!-- Right hanging side -->
+                <div class="scarf-right">
+                    <div class="fabric-texture"></div>
+                    <div class="fold fold-1"></div>
+                    <div class="fold fold-2"></div>
+                    <div class="fold fold-3"></div>
+                    <div class="tassels-right">
+                        <div class="tassel"></div>
+                        <div class="tassel"></div>
+                        <div class="tassel"></div>
+                        <div class="tassel"></div>
+                        <div class="tassel"></div>
+                        <div class="tassel"></div>
+                        <div class="tassel"></div>
+                        <div class="tassel"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="quote">
+            "A symbol of protection, a heart I grew to care for the most, and a promise to always be there"
+        </div>
+    </div>
+
+    <script>
+        // Create snowflakes
+        function createSnow() {
+            const snowContainer = document.getElementById('snowBackground');
+            const snowflakeCount = 100;
+            
+            for (let i = 0; i < snowflakeCount; i++) {
+                const snowflake = document.createElement('div');
+                snowflake.classList.add('snowflake');
+                
+                // Random size between 2px and 6px
+                const size = Math.random() * 4 + 2;
+                snowflake.style.width = `${size}px`;
+                snowflake.style.height = `${size}px`;
+                
+                // Random position
+                snowflake.style.left = `${Math.random() * 100}vw`;
+                snowflake.style.top = `${Math.random() * -20}vh`;
+                
+                // Random opacity
+                snowflake.style.opacity = Math.random() * 0.6 + 0.3;
+                
+                // Random animation duration and delay
+                const duration = Math.random() * 10 + 5;
+                const delay = Math.random() * 5;
+                snowflake.style.animationDuration = `${duration}s`;
+                snowflake.style.animationDelay = `${delay}s`;
+                
+                snowContainer.appendChild(snowflake);
+            }
+        }
+
+        const giftBox = document.getElementById('giftBox');
+        const scarfContainer = document.getElementById('scarfContainer');
+        const instruction = document.getElementById('instruction');
+
+        // Open gift
+        giftBox.addEventListener('click', () => {
+            giftBox.classList.add('clicked');
+            createSparkles();
+            setTimeout(() => {
+                giftBox.style.display = 'none';
+                instruction.style.display = 'none';
+                document.querySelector('h1').style.display = 'none';
+                document.querySelector('.subtitle').style.display = 'none';
+                document.querySelector('.quote').style.display = 'none';
+                scarfContainer.classList.add('show');
+            }, 500);
+        });
+
+        // Create sparkle effects
+        function createSparkles() {
+            const sparkleCount = 15;
+            const container = document.querySelector('.container');
+            
+            for (let i = 0; i < sparkleCount; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.classList.add('sparkle');
+                
+                // Random position around the gift
+                const angle = Math.random() * Math.PI * 2;
+                const distance = 100 + Math.random() * 80;
+                const x = Math.cos(angle) * distance;
+                const y = Math.sin(angle) * distance;
+                
+                sparkle.style.left = `calc(50% + ${x}px)`;
+                sparkle.style.top = `calc(50% + ${y}px)`;
+                
+                container.appendChild(sparkle);
+                
+                // Animate the sparkle
+                const size = 4 + Math.random() * 8;
+                sparkle.style.width = `${size}px`;
+                sparkle.style.height = `${size}px`;
+                
+                const animationDuration = 0.5 + Math.random() * 1;
+                const animationDelay = Math.random() * 0.5;
+                
+                sparkle.style.animation = `
+                    sparkleMove ${animationDuration}s ease-out ${animationDelay}s forwards,
+                    sparkleFade ${animationDuration}s ease-out ${animationDelay}s forwards
+                `;
+                
+                // Remove sparkle after animation
+                setTimeout(() => {
+                    if (sparkle.parentNode) {
+                        sparkle.parentNode.removeChild(sparkle);
+                    }
+                }, (animationDuration + animationDelay) * 1000);
+            }
+            
+            // Add CSS for sparkle animation
+            if (!document.getElementById('sparkleStyles')) {
+                const style = document.createElement('style');
+                style.id = 'sparkleStyles';
+                style.textContent = `
+                    @keyframes sparkleMove {
+                        0% { transform: translate(0, 0) scale(0); }
+                        50% { transform: translate(${Math.random() * 40 - 20}px, ${Math.random() * 40 - 20}px) scale(1); }
+                        100% { transform: translate(${Math.random() * 40 - 20}px, ${Math.random() * 40 - 20}px) scale(0); }
+                    }
+                    
+                    @keyframes sparkleFade {
+                        0% { opacity: 0; }
+                        50% { opacity: 1; }
+                        100% { opacity: 0; }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+        }
+
+        // Initialize snow when page loads
+        window.addEventListener('load', createSnow);
+    </script>
+</body>
+</html>
